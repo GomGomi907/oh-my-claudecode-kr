@@ -1,5 +1,6 @@
 English | [한국어](README.ko.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Tiếng Việt](README.vi.md) | [Português](README.pt.md)
 
+> 🇰🇷 This is an unofficial Korean translation fork automatically translated and maintained using Codex.
 > 🇰🇷 Korean translation fork: translation baseline and sync policy are tracked in [docs/TRANSLATION-KO.md](docs/TRANSLATION-KO.md).
 
 # oh-my-claudecode
