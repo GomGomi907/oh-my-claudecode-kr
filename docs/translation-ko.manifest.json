@@ -1,0 +1,25 @@
+{
+  "locale": "ko-KR",
+  "translationVersion": "4.14.4-ko.1",
+  "status": "baseline",
+  "managedSince": "2026-06-01",
+  "upstream": {
+    "repository": "Yeachan-Heo/oh-my-claudecode",
+    "packageVersion": "4.14.4",
+    "baselineCommit": "ed7800dd73b9ef1811b6f777b2017baabda9962a"
+  },
+  "fork": {
+    "repository": "GomGomi907/oh-my-claudecode-kr",
+    "defaultBranch": "main"
+  },
+  "versionPolicy": "<upstream-package-version>-ko.<translation-revision>",
+  "trackedFiles": [
+    "README.ko.md",
+    "docs/TRANSLATION-KO.md",
+    "docs/translation-ko.manifest.json"
+  ],
+  "notes": [
+    "Use -ko.N bumps for Korean-only wording, link, and typo fixes.",
+    "Reset translation revision to ko.1 when the upstream package version changes."
+  ]
+}

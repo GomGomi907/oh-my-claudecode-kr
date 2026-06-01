@@ -1,5 +1,7 @@
 [English](README.md) | 한국어 | [中文](README.zh.md) | [日本語](README.ja.md) | [Español](README.es.md) | [Tiếng Việt](README.vi.md) | [Português](README.pt.md)
 
+> 🇰🇷 한국어 번역 포크입니다. 번역 기준과 동기화 정책은 [docs/TRANSLATION-KO.md](docs/TRANSLATION-KO.md)에서 관리합니다.
+
 # oh-my-claudecode
 
 [![npm version](https://img.shields.io/npm/v/oh-my-claude-sisyphus?color=cb3837)](https://www.npmjs.com/package/oh-my-claude-sisyphus)
