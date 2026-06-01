@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "현재 OMC 세션이나 저장소 상태를 로그와 트레이스로 진단합니다"
 ---
 
 # OMC debug

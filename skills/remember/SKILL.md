@@ -1,6 +1,6 @@
 ---
 name: remember
-description: Review reusable project knowledge and decide what belongs in project memory, notepad, or durable docs
+description: "재사용 가능한 프로젝트 지식을 검토해 메모리, 노트패드, 영구 문서에 배치할지 결정합니다"
 ---
 
 # Remember

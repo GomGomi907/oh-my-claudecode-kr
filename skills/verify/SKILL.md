@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify that a change really works before you claim completion
+description: "완료를 주장하기 전에 변경사항이 실제로 동작하는지 검증합니다"
 ---
 
 # Verify

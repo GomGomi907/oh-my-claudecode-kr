@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "외부 웹/문서 검색 전문 에이전트를 병렬 호출합니다"
 ---
 
 # OMC external-context

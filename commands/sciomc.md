@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "병렬 과학자 에이전트로 종합 분석을 수행합니다"
 ---
 
 # OMC sciomc

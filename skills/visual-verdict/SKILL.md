@@ -1,6 +1,6 @@
 ---
 name: visual-verdict
-description: Structured visual QA verdict for screenshot-to-reference comparisons
+description: "스크린샷과 기준 이미지 비교를 위한 구조화된 시각 QA 판정입니다"
 level: 2
 ---
 

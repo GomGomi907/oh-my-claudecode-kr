@@ -1,6 +1,6 @@
 ---
 name: skill
-description: Manage local skills - list, add, remove, search, edit, setup wizard
+description: "로컬 스킬을 목록 조회, 추가, 제거, 검색, 편집하고 설정 마법사를 실행합니다"
 argument-hint: "<command> [args]"
 level: 2
 ---

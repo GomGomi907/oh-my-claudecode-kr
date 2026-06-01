@@ -1,6 +1,6 @@
 ---
 name: ask
-description: Process-first advisor routing for Claude, Codex, or Gemini via `omc ask`, with artifact capture and no raw CLI assembly
+description: "omc ask로 Claude, Codex, Gemini 외부 조언자를 안전하게 호출하고 산출물을 저장합니다"
 ---
 
 # Ask

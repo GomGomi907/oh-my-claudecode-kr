@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "원인 추적과 요구사항 구체화를 연결한 심층 분석을 실행합니다"
 ---
 
 # OMC deep-dive

@@ -1,6 +1,6 @@
 ---
 name: omc-doctor
-description: Diagnose and fix oh-my-claudecode installation issues
+description: "oh-my-claudecode 설치 문제를 진단하고 수정합니다"
 level: 3
 ---
 

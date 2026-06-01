@@ -1,7 +1,7 @@
 ---
 name: cancel
 aliases: [cancel-ralph]
-description: Cancel any active OMC mode (autopilot, ralph, ultrawork, ultraqa, swarm, ultrapilot, pipeline, team)
+description: "활성 OMC 모드(autopilot, ralph, ultrawork, ultraqa, team 등)를 취소합니다"
 argument-hint: "[--force|--all]"
 level: 2
 ---

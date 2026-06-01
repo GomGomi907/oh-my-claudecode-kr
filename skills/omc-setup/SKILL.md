@@ -1,6 +1,6 @@
 ---
 name: omc-setup
-description: Install or refresh oh-my-claudecode for plugin, npm, and local-dev setups from the canonical setup flow
+description: "플러그인, npm, 로컬 개발 설치를 표준 setup 흐름으로 설치하거나 갱신합니다"
 level: 2
 ---
 

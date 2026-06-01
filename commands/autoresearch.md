@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "평가자 게이트가 있는 상태ful 연구/개선 루프를 실행합니다"
 ---
 
 # OMC autoresearch

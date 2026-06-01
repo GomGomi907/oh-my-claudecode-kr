@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "로컬 스킬을 조회, 추가, 제거, 검색, 편집합니다"
 ---
 
 # OMC skill

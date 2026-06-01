@@ -1,6 +1,6 @@
 ---
 name: autoresearch
-description: Stateful single-mission improvement loop with strict evaluator contract, markdown decision logs, and max-runtime stop behavior
+description: "엄격한 평가자 계약, 마크다운 의사결정 로그, 최대 실행시간 중단 규칙을 갖춘 상태ful 단일 미션 개선 루프입니다"
 argument-hint: "[--mission-dir <path>] [--max-runtime <duration>] [--cron <spec>] [--resume <run-id>]"
 level: 4
 ---

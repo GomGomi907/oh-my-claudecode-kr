@@ -1,6 +1,6 @@
 ---
 name: project-session-manager
-description: Worktree-first dev environment manager for issues, PRs, and features with optional tmux sessions
+description: "이슈, PR, 기능 작업을 위한 worktree 우선 개발 환경과 선택적 tmux 세션을 관리합니다"
 aliases: [psm]
 level: 2
 ---

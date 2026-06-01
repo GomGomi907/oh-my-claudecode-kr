@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "oh-my-claudecode를 설치하거나 설정을 갱신합니다"
 ---
 
 # OMC omc-setup

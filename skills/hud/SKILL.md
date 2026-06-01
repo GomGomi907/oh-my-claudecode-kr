@@ -1,6 +1,6 @@
 ---
 name: hud
-description: Configure HUD display options (layout, presets, display elements)
+description: "HUD 표시 옵션(레이아웃, 프리셋, 표시 요소)을 설정합니다"
 argument-hint: "[setup|minimal|focused|full|status]"
 role: config-writer  # DOCUMENTATION ONLY - This skill writes to ~/.claude/ paths
 scope: ~/.claude/**  # DOCUMENTATION ONLY - Allowed write scope

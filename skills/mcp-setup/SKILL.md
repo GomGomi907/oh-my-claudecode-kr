@@ -1,6 +1,6 @@
 ---
 name: mcp-setup
-description: Configure popular MCP servers for enhanced agent capabilities
+description: "에이전트 기능 확장을 위한 주요 MCP 서버를 설정합니다"
 level: 2
 ---
 

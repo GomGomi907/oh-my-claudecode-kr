@@ -1,6 +1,6 @@
 ---
 name: writer-memory
-description: Agentic memory system for writers - track characters, relationships, scenes, and themes
+description: "작가를 위한 에이전트 메모리 시스템으로 인물, 관계, 장면, 주제를 추적합니다"
 argument-hint: "init|char|rel|scene|query|validate|synopsis|status|export [args]"
 level: 7
 ---

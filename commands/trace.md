@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "증거 기반 추적 레인으로 원인 가설을 검증합니다"
 ---
 
 # OMC trace

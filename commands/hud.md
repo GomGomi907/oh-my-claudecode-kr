@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "OMC HUD 표시 방식과 프리셋을 설정합니다"
 ---
 
 # OMC hud

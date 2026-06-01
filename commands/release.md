@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "저장소 릴리스 규칙을 분석하고 릴리스를 안내합니다"
 ---
 
 # OMC release

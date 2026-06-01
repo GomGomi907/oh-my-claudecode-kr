@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "스크린샷과 기준 이미지의 시각적 일치 여부를 판정합니다"
 ---
 
 # OMC visual-verdict

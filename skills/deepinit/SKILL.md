@@ -1,6 +1,6 @@
 ---
 name: deepinit
-description: Deep codebase initialization with hierarchical AGENTS.md documentation
+description: "계층형 AGENTS.md 문서로 코드베이스를 심층 초기화합니다"
 level: 4
 ---
 

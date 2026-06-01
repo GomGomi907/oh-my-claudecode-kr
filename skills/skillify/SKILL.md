@@ -1,7 +1,7 @@
 ---
 name: skillify
 aliases: [learner]
-description: Turn a repeatable workflow from the current session into a reusable OMC skill draft
+description: "현재 세션의 반복 가능한 워크플로를 재사용 가능한 OMC 스킬 초안으로 변환합니다"
 ---
 
 # Skillify

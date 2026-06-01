@@ -1,6 +1,6 @@
 ---
 name: configure-notifications
-description: Configure notification integrations (Telegram, Discord, Slack) via natural language
+description: "Telegram, Discord, Slack 알림 연동을 자연어로 설정합니다"
 triggers:
   - "configure notifications"
   - "setup notifications"

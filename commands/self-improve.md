@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "자율 진화형 코드 개선 루프를 실행합니다"
 ---
 
 # OMC self-improve

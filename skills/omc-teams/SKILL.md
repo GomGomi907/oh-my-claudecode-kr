@@ -1,6 +1,6 @@
 ---
 name: omc-teams
-description: CLI-team runtime for claude, codex, or gemini workers in tmux panes when you need process-based parallel execution
+description: "tmux pane에서 Claude, Codex, Gemini 워커를 실행하는 프로세스 기반 병렬 팀 런타임입니다"
 aliases: []
 level: 4
 ---

@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "project-session-manager의 짧은 별칭입니다"
 ---
 
 # OMC psm

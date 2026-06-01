@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "Claude, Codex, Gemini 3개 모델을 병렬 조율해 결과를 종합합니다"
 ---
 
 # OMC ccg

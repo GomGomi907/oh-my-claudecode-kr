@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use first for install/update routing — sends setup, doctor, or MCP requests to the correct OMC setup flow
+description: "설치, 업데이트, doctor, MCP 요청을 올바른 OMC setup 흐름으로 라우팅합니다"
 level: 2
 ---
 

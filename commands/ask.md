@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "Claude, Codex, Gemini 외부 조언자에게 질문하고 결과 산출물을 저장합니다"
 ---
 
 # OMC ask

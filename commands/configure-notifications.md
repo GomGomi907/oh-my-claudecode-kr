@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "Telegram, Discord, Slack 등 알림 연동을 설정합니다"
 ---
 
 # OMC configure-notifications

@@ -1,6 +1,6 @@
 ---
 name: trace
-description: Evidence-driven tracing lane that orchestrates competing tracer hypotheses in Claude built-in team mode
+description: "Claude 내장 팀 모드에서 경쟁 tracer 가설을 조율하는 증거 기반 추적 레인입니다"
 argument-hint: "<observation to trace>"
 agent: tracer
 level: 2

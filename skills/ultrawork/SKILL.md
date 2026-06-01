@@ -1,6 +1,6 @@
 ---
 name: ultrawork
-description: Parallel execution engine for high-throughput task completion
+description: "고처리량 작업 완료를 위한 병렬 실행 엔진입니다"
 argument-hint: "<task description with parallel work items>"
 level: 4
 ---

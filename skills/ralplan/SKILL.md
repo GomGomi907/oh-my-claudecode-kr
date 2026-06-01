@@ -1,6 +1,6 @@
 ---
 name: ralplan
-description: Consensus planning entrypoint that auto-gates vague ralph/autopilot/team requests before execution
+description: "모호한 ralph/autopilot/team 요청을 실행 전에 합의 계획으로 자동 게이트합니다"
 argument-hint: "[--interactive] [--deliberate] [--architect codex] [--critic codex] <task description>"
 level: 4
 ---

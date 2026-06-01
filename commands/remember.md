@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "프로젝트 지식을 메모리, 노트패드, 영구 문서로 정리합니다"
 ---
 
 # OMC remember

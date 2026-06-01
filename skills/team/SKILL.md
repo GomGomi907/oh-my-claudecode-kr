@@ -1,6 +1,6 @@
 ---
 name: team
-description: N coordinated agents on shared task list using Claude Code native teams
+description: "Claude Code 네이티브 팀으로 공유 작업 목록을 처리하는 N개 조정 에이전트입니다"
 argument-hint: "[N:agent-type] [ralph] <task description>"
 aliases: []
 level: 4

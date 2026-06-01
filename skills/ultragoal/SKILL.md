@@ -1,6 +1,6 @@
 ---
 name: ultragoal
-description: Durable multi-goal workflow that persists plan/ledger artifacts under .omc/ultragoal and prints Claude /goal handoff text for the active session
+description: ".omc/ultragoal 아래 계획/원장 산출물을 보존하고 활성 세션용 Claude /goal 핸드오프 문구를 출력하는 지속형 다중 목표 워크플로입니다"
 argument-hint: "<brief or subcommand>"
 level: 3
 ---

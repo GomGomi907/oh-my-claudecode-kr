@@ -1,6 +1,6 @@
 ---
 name: sciomc
-description: Orchestrate parallel scientist agents for comprehensive analysis with AUTO mode
+description: "AUTO 모드로 병렬 과학자 에이전트를 조율해 종합 분석을 수행합니다"
 argument-hint: <research goal>
 level: 4
 ---

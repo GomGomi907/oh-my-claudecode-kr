@@ -1,6 +1,6 @@
 ---
 name: ai-slop-cleaner
-description: Clean AI-generated code slop with a regression-safe, deletion-first workflow and optional reviewer-only mode
+description: "회귀 테스트를 지키며 삭제 우선 방식으로 AI 생성 코드 냄새를 정리합니다"
 level: 3
 ---
 

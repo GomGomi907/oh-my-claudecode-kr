@@ -1,6 +1,6 @@
 {
   "locale": "ko-KR",
-  "translationVersion": "4.14.4-ko.1",
+  "translationVersion": "4.14.4-ko.2",
   "status": "baseline",
   "managedSince": "2026-06-01",
   "upstream": {
@@ -15,6 +15,10 @@
   "versionPolicy": "<upstream-package-version>-ko.<translation-revision>",
   "trackedFiles": [
     "README.ko.md",
+    "commands/*.md",
+    "skills/*/SKILL.md",
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/marketplace.json",
     "docs/TRANSLATION-KO.md",
     "docs/translation-ko.manifest.json"
   ],

@@ -1,6 +1,6 @@
 ---
 name: learner
-description: Extract a learned skill from the current conversation
+description: "현재 대화에서 재사용 가능한 스킬을 추출합니다"
 level: 7
 ---
 

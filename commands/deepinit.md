@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "코드베이스를 분석해 계층형 AGENTS.md 문서로 초기화합니다"
 ---
 
 # OMC deepinit

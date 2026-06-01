@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "oh-my-claudecode 설치 상태를 진단하고 복구합니다"
 ---
 
 # OMC omc-doctor

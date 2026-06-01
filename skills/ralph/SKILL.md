@@ -1,6 +1,6 @@
 ---
 name: ralph
-description: Self-referential loop until task completion with configurable verification reviewer
+description: "검증 리뷰어를 설정해 작업 완료까지 자기참조 루프를 반복합니다"
 argument-hint: "[--no-deslop] [--critic=architect|critic|codex] <task description>"
 level: 4
 ---

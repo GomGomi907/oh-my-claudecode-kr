@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "worktree와 선택적 tmux 세션으로 프로젝트 작업 환경을 관리합니다"
 ---
 
 # OMC project-session-manager

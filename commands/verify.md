@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "변경사항이 실제로 동작하는지 완료 전에 검증합니다"
 ---
 
 # OMC verify

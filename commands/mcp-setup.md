@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "주요 MCP 서버를 설치/설정합니다"
 ---
 
 # OMC mcp-setup

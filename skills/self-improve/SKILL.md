@@ -1,6 +1,6 @@
 ---
 name: self-improve
-description: Autonomous evolutionary code improvement engine with tournament selection
+description: "토너먼트 선택을 사용하는 자율 진화형 코드 개선 엔진입니다"
 level: 4
 ---
 

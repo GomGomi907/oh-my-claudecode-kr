@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "저장소 지식을 영구 마크다운 위키로 검색/기록합니다"
 ---
 
 # OMC wiki

@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "tmux 기반 Claude/Codex/Gemini 팀 워커를 실행합니다"
 ---
 
 # OMC omc-teams

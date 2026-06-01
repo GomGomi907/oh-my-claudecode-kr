@@ -1,6 +1,6 @@
 ---
 name: external-context
-description: Invoke parallel document-specialist agents for external web searches and documentation lookup
+description: "외부 웹 검색과 문서 조회를 위해 문서 전문 에이전트를 병렬 호출합니다"
 argument-hint: <search query or topic>
 level: 4
 ---

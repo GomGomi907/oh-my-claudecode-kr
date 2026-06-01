@@ -1,6 +1,6 @@
 ---
 name: ccg
-description: Claude-Codex-Gemini tri-model orchestration via /ask codex + /ask gemini, then Claude synthesizes results
+description: "Claude, Codex, Gemini 3개 모델을 /ask codex와 /ask gemini로 병렬 조율한 뒤 Claude가 종합합니다"
 level: 5
 ---
 

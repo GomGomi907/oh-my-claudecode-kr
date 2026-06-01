@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "글쓰기 프로젝트의 인물, 관계, 장면, 주제를 추적합니다"
 ---
 
 # OMC writer-memory

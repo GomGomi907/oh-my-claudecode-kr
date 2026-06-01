@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "현재 대화에서 재사용 가능한 스킬을 추출합니다"
 ---
 
 # OMC learner

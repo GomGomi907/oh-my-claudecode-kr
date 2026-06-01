@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Diagnose the current OMC session or repo state using logs, traces, state, and focused reproduction
+description: "로그, 트레이스, 상태, 집중 재현으로 현재 OMC 세션이나 저장소 상태를 진단합니다"
 ---
 
 # Debug

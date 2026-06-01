@@ -1,6 +1,6 @@
 ---
 name: autopilot
-description: Full autonomous execution from idea to working code
+description: "아이디어부터 동작하는 코드까지 완전 자율 실행합니다"
 argument-hint: "<product idea or task description>"
 level: 4
 ---

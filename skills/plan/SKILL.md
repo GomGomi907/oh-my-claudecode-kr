@@ -1,6 +1,6 @@
 ---
 name: omc-plan
-description: Strategic planning with optional interview workflow
+description: "선택적 인터뷰 워크플로를 포함한 전략적 계획을 작성합니다"
 argument-hint: "[--direct|--consensus|--review] [--interactive] [--deliberate] <task description>"
 pipeline: [deep-interview]
 handoff-policy: approval-required

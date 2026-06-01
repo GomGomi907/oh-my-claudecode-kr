@@ -1,6 +1,6 @@
 ---
 name: deep-dive
-description: "2-stage pipeline: trace (causal investigation) -> deep-interview (requirements crystallization) with 3-point injection"
+description: "trace 원인 조사와 deep-interview 요구사항 구체화를 연결하는 2단계 심층 분석 파이프라인입니다"
 argument-hint: "<problem or exploration target>"
 triggers:
   - "deep dive"

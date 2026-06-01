@@ -1,5 +1,5 @@
 ---
-description: ""
+description: "반복 가능한 작업 흐름을 OMC 스킬 초안으로 변환합니다"
 ---
 
 # OMC skillify
