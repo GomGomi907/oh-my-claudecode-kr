@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 번역 버전 | `4.14.4-ko.3` |
+| 번역 버전 | `4.14.4-ko.4` |
 | 대상 로케일 | `ko-KR` |
 | 원본 저장소 | `Yeachan-Heo/oh-my-claudecode` |
 | 한국어 포크 | `GomGomi907/oh-my-claudecode-kr` |
@@ -27,6 +27,7 @@
 - `4.14.4-ko.1`: 원본 `4.14.4` 기준 첫 한국어 번역 관리판
 - `4.14.4-ko.2`: 같은 원본 버전에서 slash command, skill, plugin 설명 메타데이터 한글화
 - `4.14.4-ko.3`: README 상단에 Codex 기반 자동 번역 비공식 포크 고지 추가
+- `4.14.4-ko.4`: command, skill, agent 본문 미번역 문장 1차 한글화
 - `4.15.0-ko.1`: 원본이 `4.15.0`으로 올라간 뒤 새 기준으로 재동기화
 
 ## 동기화 절차
@@ -43,6 +44,6 @@
 ## 현재 범위
 
 - 루트 `README.ko.md`는 한국어 사용자 진입점입니다.
-- `commands/*.md`, `skills/*/SKILL.md`, `.claude-plugin/*.json`의 설명 메타데이터는 한국어 자동완성/목록 표시를 위한 관리 대상입니다.
+- `commands/*.md`, `skills/*/SKILL.md`, `agents/*.md`, `.claude-plugin/*.json`의 설명 메타데이터와 본문은 한국어 자동완성/목록 표시 및 에이전트 안내를 위한 관리 대상입니다.
 - 이 문서와 `docs/translation-ko.manifest.json`은 번역 기준점을 고정합니다.
 - 아직 완전히 검수되지 않은 문장은 원본 의미 보존을 우선하며, 자연스러운 한국어 표현은 후속 `-ko.N` 패치에서 다듬습니다.

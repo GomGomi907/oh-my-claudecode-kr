@@ -6,57 +6,51 @@ argument-hint: "[--force|--all]"
 level: 2
 ---
 
-# Cancel Skill
+# Cancel 스킬
 
-Intelligent cancellation that detects and cancels the active OMC mode.
+활성 OMC 모드를 감지하고 취소하는 지능형 취소 기능입니다.
 
-**The cancel skill is the standard way to complete and exit any OMC mode.**
-When the stop hook detects work is complete, it instructs the LLM to invoke
-this skill for proper state cleanup. If cancel fails or is interrupted,
-retry with `--force` flag, or wait for the 2-hour staleness timeout as
-a last resort.
+**cancel 스킬은 어떤 OMC 모드든 완료하고 종료하는 표준 방법입니다.**
+stop hook이 작업 완료를 감지하면, 적절한 상태 정리를 위해 이 스킬을 호출하라고 LLM에 지시합니다. cancel이 실패하거나 중단되면 `--force` 플래그로 다시 시도하거나, 최후의 수단으로 2시간 비활성 시간 초과를 기다리십시오.
 
-## What It Does
+## 하는 일
 
-Automatically detects which mode is active and cancels it:
-- **Autopilot**: Stops workflow, preserves progress for resume
-- **Ralph**: Stops persistence loop, clears linked ultrawork if applicable
-- **Ultrawork**: Stops parallel execution (standalone or linked)
-- **UltraQA**: Stops QA cycling workflow
-- **Swarm**: Stops coordinated agent swarm, releases claimed tasks
-- **Ultrapilot**: Stops parallel autopilot workers
-- **Pipeline**: Stops sequential agent pipeline
-- **Team**: Sends shutdown_request to all teammates, waits for responses, calls TeamDelete, clears linked ralph if present
-- **Team+Ralph (linked)**: Cancels team first (graceful shutdown), then clears ralph state. Cancelling ralph when linked also cancels team first.
+활성화된 모드를 자동으로 감지해 취소합니다:
+- **Autopilot**: workflow를 중지하고, 재개를 위해 진행 상태를 보존합니다
+- **Ralph**: 지속 루프를 중지하고, 해당되는 경우 연결된 ultrawork를 정리합니다
+- **Ultrawork**: 독립 실행이든 연결 실행이든 병렬 실행을 중지합니다
+- **UltraQA**: QA 순환 workflow를 중지합니다
+- **Swarm**: 조정된 agent swarm을 중지하고, 확보한 task를 해제합니다
+- **Ultrapilot**: 병렬 autopilot worker를 중지합니다
+- **Pipeline**: 순차 agent pipeline을 중지합니다
+- **Team**: 모든 teammate에게 shutdown_request를 보내고, 응답을 기다린 다음, TeamDelete를 호출하고, 존재하면 연결된 ralph를 정리합니다
+- **Team+Ralph (linked)**: 먼저 team을 취소한 뒤(정상 종료), ralph 상태를 정리합니다. 연결된 상태에서 ralph를 취소하면 team도 먼저 취소됩니다.
 
-## Usage
+## 사용법
 
 ```
 /oh-my-claudecode:cancel
 ```
 
-Or say: "cancelomc", "stopomc"
+또는 이렇게 말하십시오: "cancelomc", "stopomc"
 
-## Critical: Deferred Tool Handling
+## 중요: 지연 도구 처리
 
-The state management tools (`state_clear`, `state_read`, `state_write`, `state_list_active`,
-`state_get_status`) may be registered as **deferred tools** by Claude Code. Before calling
-any state tool, you MUST first load all of them via `ToolSearch`:
+state management tools (`state_clear`, `state_read`, `state_write`, `state_list_active`,
+`state_get_status`)는 Claude Code가 **지연 도구**로 등록할 수 있습니다. 어떤 state tool을 호출하기 전에 반드시 `ToolSearch`를 통해
+먼저 모두 로드해야 합니다:
 
 ```
 ToolSearch(query="select:mcp__plugin_oh-my-claudecode_t__state_clear,mcp__plugin_oh-my-claudecode_t__state_read,mcp__plugin_oh-my-claudecode_t__state_write,mcp__plugin_oh-my-claudecode_t__state_list_active,mcp__plugin_oh-my-claudecode_t__state_get_status")
 ```
 
-If `state_clear` is unavailable or fails, use this **bash fallback** as an **emergency
-escape from the stop hook loop**. This is NOT a full replacement for the cancel flow —
-it only removes state files to unblock the session. Linked modes (e.g. ralph→ultrawork,
-autopilot→ralph/ultraqa) must be cleared separately by running the fallback once per mode.
+`state_clear`를 사용할 수 없거나 실패하면, 이 **bash fallback**을 **stop hook 루프에서 벗어나기 위한 비상 탈출구**로 사용하십시오. 이것은 cancel 흐름의 완전한 대체가 아닙니다. 단지 세션을 막고 있는 state file을 제거할 뿐입니다. 연결된 모드들(예: ralph→ultrawork,
+autopilot→ralph/ultraqa)은 모드마다 한 번씩 fallback을 실행해 별도로 정리해야 합니다.
 
-Replace `MODE` with the specific mode (e.g. `ralplan`, `ralph`, `ultrawork`, `ultraqa`).
+`MODE`를 특정 모드로 바꾸십시오(예: `ralplan`, `ralph`, `ultrawork`, `ultraqa`).
 
-**WARNING:** Do NOT use this fallback for `autopilot` or `omc-teams`. Autopilot requires
-`state_write(active=false)` to preserve resume data. omc-teams requires tmux session
-cleanup that cannot be done via file deletion alone.
+**경고:** 이 fallback을 `autopilot` 또는 `omc-teams`에는 사용하지 마십시오. Autopilot은 재개 데이터를 보존하기 위해
+`state_write(active=false)`가 필요합니다. omc-teams는 파일 삭제만으로는 처리할 수 없는 tmux session 정리가 필요합니다.
 
 ```bash
 # Fallback: direct file removal when state_clear MCP tool is unavailable
@@ -100,30 +94,30 @@ if [ -z "$SESSION_ID" ]; then
 fi
 ```
 
-## Auto-Detection
+## 자동 감지
 
-`/oh-my-claudecode:cancel` follows the session-aware state contract:
-- By default the command inspects the current session via `state_list_active` and `state_get_status`, navigating `.omc/state/sessions/{sessionId}/…` to discover which mode is active.
-- When a session id is provided or already known, that session-scoped path is authoritative. Legacy files in `.omc/state/*.json` are consulted only as a compatibility fallback if the session id is missing or empty.
-- Swarm is a shared SQLite/marker mode (`.omc/state/swarm.db` / `.omc/state/swarm-active.marker`) and is not session-scoped.
-- The default cleanup flow calls `state_clear` with the session id to remove only the matching session files; modes stay bound to their originating session.
+`/oh-my-claudecode:cancel`은 세션 인식 state contract를 따릅니다:
+- 기본적으로 이 명령은 `state_list_active`와 `state_get_status`를 통해 현재 세션을 검사하고, 어떤 모드가 활성인지 알아내기 위해 `.omc/state/sessions/{sessionId}/…`를 탐색합니다.
+- session id가 제공되었거나 이미 알려진 경우, 그 session-scoped 경로가 권위 있는 기준입니다. `.omc/state/*.json`의 레거시 파일은 session id가 없거나 비어 있을 때만 호환성 대체 수단으로 참조합니다.
+- Swarm은 session-scoped가 아닌 공유 SQLite/marker 모드(`.omc/state/swarm.db` / `.omc/state/swarm-active.marker`)입니다.
+- 기본 정리 흐름은 `state_clear`를 session id와 함께 호출해 일치하는 session 파일만 제거합니다. 모드는 원래 세션에 계속 묶여 있습니다.
 
-Active modes are still cancelled in dependency order:
-1. Autopilot (includes linked ralph/ultraqa/ cleanup)
-2. Ralph (cleans its linked ultrawork or )
-3. Ultrawork (standalone)
-4. UltraQA (standalone)
-5. Swarm (standalone)
-6. Ultrapilot (standalone)
-7. Pipeline (standalone)
+활성 모드는 여전히 의존성 순서대로 취소됩니다:
+1. Autopilot (연결된 ralph/ultraqa/ 정리를 포함)
+2. Ralph (연결된 ultrawork 또는 )
+3. Ultrawork (독립 실행)
+4. UltraQA (독립 실행)
+5. Swarm (독립 실행)
+6. Ultrapilot (독립 실행)
+7. Pipeline (독립 실행)
 8. Team (Claude Code native)
 9. OMC Teams (tmux CLI workers)
-10. Plan Consensus (standalone)
-11. Self-Improve (standalone — clear state, clean orphaned worktrees, preserve iteration_state for resume, set status: "user_stopped" in the resolved `<self-improve-root>/state/agent-settings.json`; new runs use `.omc/self-improve/topics/<topic-slug>/`, with flat `.omc/self-improve/` retained only for legacy single-track resumes)
+10. Plan Consensus (독립 실행)
+11. Self-Improve (독립 실행 — state를 정리하고, orphan worktree를 청소하며, resume를 위해 iteration_state를 보존하고, resolved `<self-improve-root>/state/agent-settings.json`에 status: "user_stopped"를 설정합니다. 새 실행은 `.omc/self-improve/topics/<topic-slug>/`를 사용하며, 평면 `.omc/self-improve/`는 레거시 single-track resume에 한해 유지됩니다)
 
-## Force Clear All
+## 강제 전체 정리
 
-Use `--force` or `--all` when you need to erase every session plus legacy artifacts, e.g., to reset the workspace entirely.
+모든 session과 레거시 artifact를 지워 작업공간을 완전히 초기화해야 할 때는 `--force` 또는 `--all`을 사용하십시오.
 
 ```
 /oh-my-claudecode:cancel --force
@@ -133,16 +127,16 @@ Use `--force` or `--all` when you need to erase every session plus legacy artifa
 /oh-my-claudecode:cancel --all
 ```
 
-Steps under the hood:
-1. `state_list_active` enumerates `.omc/state/sessions/{sessionId}/…` to find every known session.
-2. `state_clear` runs once per session to drop that session’s files.
-3. A global `state_clear` without `session_id` removes legacy files under `.omc/state/*.json`, `.omc/state/swarm*.db`, and compatibility artifacts (see list).
-4. Team artifacts (`~/.claude/teams/*/`, `~/.claude/tasks/*/`, `.omc/state/team-state.json`) are best-effort cleared as part of the legacy fallback.
-   - Cancel for native team does NOT affect omc-teams state, and vice versa.
+내부 단계:
+1. `state_list_active`가 `.omc/state/sessions/{sessionId}/…`를 열거하여 알려진 모든 session을 찾습니다.
+2. `state_clear`가 session마다 한 번씩 실행되어 해당 session의 파일을 제거합니다.
+3. session id 없이 실행하는 전역 `state_clear`는 `.omc/state/*.json`, `.omc/state/swarm*.db` 및 호환성 artifact(목록 참조)를 제거합니다.
+4. 팀 artifact(`~/.claude/teams/*/`, `~/.claude/tasks/*/`, `.omc/state/team-state.json`)는 레거시 fallback의 일부로 최선의 노력으로 정리됩니다.
+   - 네이티브 team을 취소해도 omc-teams state에는 영향을 주지 않으며, 그 반대도 마찬가지입니다.
 
-Every `state_clear` command honors the `session_id` argument, so even force mode still uses the session-aware paths first before deleting legacy files.
+모든 `state_clear` 명령은 `session_id` 인수를 존중하므로, force mode에서도 레거시 파일을 삭제하기 전에 항상 session-aware 경로를 먼저 사용합니다.
 
-Legacy compatibility list (removed only under `--force`/`--all`):
+레거시 호환성 목록 (`--force`/`--all`에서만 제거됨):
 - `.omc/state/autopilot-state.json`
 - `.omc/state/ralph-state.json`
 - `.omc/state/ralph-plan-state.json`
@@ -169,11 +163,11 @@ Legacy compatibility list (removed only under `--force`/`--all`):
 - `.omc/state/checkpoints/` (directory)
 - `.omc/state/sessions/` (empty directory cleanup after clearing sessions)
 
-## Implementation Steps
+## 구현 단계
 
-When you invoke this skill:
+이 스킬을 호출하면:
 
-### 1. Parse Arguments
+### 1. 인수 파싱
 
 ```bash
 # Check for --force or --all flags
@@ -183,32 +177,32 @@ if [[ "$*" == *"--force"* ]] || [[ "$*" == *"--all"* ]]; then
 fi
 ```
 
-### 2. Detect Active Modes
+### 2. 활성 모드 감지
 
-The skill now relies on the session-aware state contract rather than hard-coded file paths:
-1. Call `state_list_active` to enumerate `.omc/state/sessions/{sessionId}/…` and discover every active session.
-2. For each session id, call `state_get_status` to learn which mode is running (`autopilot`, `ralph`, `ultrawork`, etc.) and whether dependent modes exist.
-3. If a `session_id` was supplied to `/oh-my-claudecode:cancel`, skip legacy fallback entirely and operate solely within that session path; otherwise, consult legacy files in `.omc/state/*.json` only if the state tools report no active session. Swarm remains a shared SQLite/marker mode outside session scoping.
-4. Any cancellation logic in this doc mirrors the dependency order discovered via state tools (autopilot → ralph → …).
+이 스킬은 이제 하드코딩된 파일 경로가 아니라 session-aware state contract에 의존합니다:
+1. `state_list_active`를 호출해 `.omc/state/sessions/{sessionId}/…`를 열거하고, 활성 session을 모두 찾아냅니다.
+2. 각 session id에 대해 `state_get_status`를 호출해 어떤 모드가 실행 중인지(`autopilot`, `ralph`, `ultrawork` 등), 그리고 종속 모드가 있는지 확인합니다.
+3. `/oh-my-claudecode:cancel`에 `session_id`가 제공되면 legacy fallback은 완전히 건너뛰고 그 session path 안에서만 동작합니다. 그렇지 않으면 state tools가 활성 session을 보고하지 않을 때만 `.omc/state/*.json`의 레거시 파일을 참조합니다. Swarm은 session scoping 밖에 있는 공유 SQLite/marker 모드입니다.
+4. 이 문서의 어떤 취소 로직도 state tools로 발견한 의존성 순서를 반영합니다(autopilot → ralph → …).
 
 ### 3A. Force Mode (if --force or --all)
 
-Use force mode to clear every session plus legacy artifacts via `state_clear`. Direct file removal is reserved for legacy cleanup when the state tools report no active sessions.
+Force mode를 사용해 `state_clear`를 통해 모든 session과 레거시 artifact를 제거하십시오. 직접 file removal은 state tools가 활성 session이 없다고 보고할 때만 레거시 정리용으로 사용합니다.
 
 ### 3B. Smart Cancellation (default)
 
-#### If Team Active (Claude Code native)
+#### Team이 활성화된 경우 (Claude Code native)
 
-Teams are detected by checking for config files in `${CLAUDE_CONFIG_DIR:-~/.claude}/teams/`:
+`${CLAUDE_CONFIG_DIR:-~/.claude}/teams/`에 있는 config file을 확인해 team을 감지합니다:
 
 ```bash
 # Check for active teams
 TEAM_CONFIGS=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/teams -name config.json -maxdepth 2 2>/dev/null)
 ```
 
-**Two-pass cancellation protocol:**
+**2단계 취소 프로토콜:**
 
-**Pass 1: Graceful Shutdown**
+**1단계: 정상 종료**
 ```
 For each team found in ${CLAUDE_CONFIG_DIR:-~/.claude}/teams/:
   1. Read config.json to get team_name and members list
@@ -220,7 +214,7 @@ For each team found in ${CLAUDE_CONFIG_DIR:-~/.claude}/teams/:
   3. Log: "Graceful pass: X/Y members responded"
 ```
 
-**Pass 2: Reconciliation**
+**2단계: 재조정**
 ```
 After graceful pass:
   1. Re-read config.json to check remaining members
@@ -232,7 +226,7 @@ After graceful pass:
      d. If TeamDelete fails: report manual cleanup path
 ```
 
-**TeamDelete + Cleanup:**
+**TeamDelete + 정리:**
 ```
   1. Call TeamDelete() — removes ~/.claude/teams/{name}/ and ~/.claude/tasks/{name}/
   2. Clear team state: state_clear(mode="team")
@@ -243,21 +237,21 @@ After graceful pass:
   5. Emit structured cancel report
 ```
 
-**Orphan Detection (Post-Cleanup):**
+**고아 감지 (정리 후):**
 
-After TeamDelete, verify no agent processes remain:
+TeamDelete 이후 agent process가 남아 있지 않은지 확인합니다:
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cleanup-orphans.mjs" --team-name "{team_name}"
 ```
 
-The orphan scanner:
-1. Checks `ps aux` (Unix) or `tasklist` (Windows) for processes with `--team-name` matching the deleted team
-2. For each orphan whose team config no longer exists: sends SIGTERM, waits 5s, sends SIGKILL if still alive
-3. Reports cleanup results as JSON
+고아 scanner는 다음을 수행합니다:
+1. 삭제된 team과 `--team-name`이 일치하는 process가 있는지 `ps aux`(Unix) 또는 `tasklist`(Windows)를 확인합니다
+2. team config가 더 이상 존재하지 않는 각 고아에 대해 SIGTERM을 보내고, 5초를 기다린 뒤, 아직 살아 있으면 SIGKILL을 보냅니다
+3. 정리 결과를 JSON으로 보고합니다
 
-Use `--dry-run` to inspect without killing. The scanner is safe to run multiple times.
+죽이지 않고 확인하려면 `--dry-run`을 사용하십시오. 이 scanner는 여러 번 실행해도 안전합니다.
 
-**Structured Cancel Report:**
+**구조화된 취소 보고서:**
 ```
 Team "{team_name}" cancelled:
   - Members signaled: N
@@ -268,118 +262,118 @@ Team "{team_name}" cancelled:
     Path: ~/.claude/teams/{name}/ and ~/.claude/tasks/{name}/
 ```
 
-**Implementation note:** The cancel skill is executed by the LLM, not as a bash script. When you detect an active team:
-1. Read `${CLAUDE_CONFIG_DIR:-~/.claude}/teams/*/config.json` to find active teams
-2. If multiple teams exist, cancel oldest first (by `createdAt`)
-3. For each non-lead member, call `SendMessage(type: "shutdown_request", recipient: member-name, content: "Cancelling")`
-4. Wait briefly for shutdown responses (15s per member timeout)
-5. Re-read config.json to check for remaining members (reconciliation pass)
-6. Call `TeamDelete()` to clean up
-7. Clear team state: `state_clear(mode="team", session_id)`
-8. Report structured summary to user
+**구현 노트:** cancel 스킬은 bash script가 아니라 LLM이 실행합니다. 활성 team을 감지하면 다음을 수행하십시오:
+1. 활성 team을 찾기 위해 `${CLAUDE_CONFIG_DIR:-~/.claude}/teams/*/config.json`을 읽습니다
+2. 여러 team이 있으면 가장 오래된 것부터(`createdAt` 기준) 취소합니다
+3. 각 non-lead member에 대해 `SendMessage(type: "shutdown_request", recipient: member-name, content: "Cancelling")`를 호출합니다
+4. shutdown 응답을 잠시 기다립니다(멤버당 15초 timeout)
+5. 남은 member가 있는지 확인하려고 config.json을 다시 읽습니다(reconciliation pass)
+6. 정리를 위해 `TeamDelete()`를 호출합니다
+7. team state를 지웁니다: `state_clear(mode="team", session_id)`
+8. 구조화된 요약을 사용자에게 보고합니다
 
-#### If Autopilot Active
+#### Autopilot이 활성화된 경우
 
-Autopilot handles its own cleanup including linked ralph and ultraqa.
+Autopilot은 연결된 ralph와 ultraqa를 포함해 자체 정리를 처리합니다.
 
-1. Read autopilot state via `state_read(mode="autopilot", session_id)` to get current phase
-2. Check for linked ralph via `state_read(mode="ralph", session_id)`:
-   - If ralph is active and has `linked_ultrawork: true`, clear ultrawork first: `state_clear(mode="ultrawork", session_id)`
-   - Clear ralph: `state_clear(mode="ralph", session_id)`
-3. Check for linked ultraqa via `state_read(mode="ultraqa", session_id)`:
-   - If active, clear it: `state_clear(mode="ultraqa", session_id)`
-4. Mark autopilot inactive (preserve state for resume) via `state_write(mode="autopilot", session_id, state={active: false, ...existing})`
+1. 현재 phase를 얻기 위해 `state_read(mode="autopilot", session_id)`로 autopilot state를 읽습니다
+2. `state_read(mode="ralph", session_id)`로 연결된 ralph를 확인합니다:
+   - ralph가 활성이고 `linked_ultrawork: true`이면 먼저 ultrawork를 정리합니다: `state_clear(mode="ultrawork", session_id)`
+   - ralph를 정리합니다: `state_clear(mode="ralph", session_id)`
+3. `state_read(mode="ultraqa", session_id)`로 연결된 ultraqa를 확인합니다:
+   - 활성 상태이면 정리합니다: `state_clear(mode="ultraqa", session_id)`
+4. `state_write(mode="autopilot", session_id, state={active: false, ...existing})`로 autopilot을 inactive로 표시합니다(resume를 위해 state 보존)
 
-#### If Ralph Active (but not Autopilot)
+#### Ralph가 활성화된 경우 (Autopilot은 아님)
 
-1. Read ralph state via `state_read(mode="ralph", session_id)` to check for linked ultrawork
-2. If `linked_ultrawork: true`:
-   - Read ultrawork state to verify `linked_to_ralph: true`
-   - If linked, clear ultrawork: `state_clear(mode="ultrawork", session_id)`
-3. Clear ralph: `state_clear(mode="ralph", session_id)`
+1. 연결된 ultrawork를 확인하기 위해 `state_read(mode="ralph", session_id)`로 ralph state를 읽습니다
+2. `linked_ultrawork: true`이면:
+   - `linked_to_ralph: true`를 확인하기 위해 ultrawork state를 읽습니다
+   - 연결되어 있으면 ultrawork를 정리합니다: `state_clear(mode="ultrawork", session_id)`
+3. ralph를 정리합니다: `state_clear(mode="ralph", session_id)`
 
-#### If Ultrawork Active (standalone, not linked)
+#### Ultrawork가 활성화된 경우 (독립 실행, 연결되지 않음)
 
-1. Read ultrawork state via `state_read(mode="ultrawork", session_id)`
-2. If `linked_to_ralph: true`, warn user to cancel ralph instead (which cascades)
-3. Otherwise clear: `state_clear(mode="ultrawork", session_id)`
+1. `state_read(mode="ultrawork", session_id)`로 ultrawork state를 읽습니다
+2. `linked_to_ralph: true`이면 대신 ralph를 취소하라고 사용자에게 경고합니다(연쇄 취소됨)
+3. 그렇지 않으면 정리합니다: `state_clear(mode="ultrawork", session_id)`
 
-#### If UltraQA Active (standalone)
+#### UltraQA가 활성화된 경우 (독립 실행)
 
-Clear directly: `state_clear(mode="ultraqa", session_id)`
+직접 지웁니다: `state_clear(mode="ultraqa", session_id)`
 
-#### No Active Modes
+#### 활성 모드 없음
 
-Report: "No active OMC modes detected. Use --force to clear all state files anyway."
+보고: "활성 OMC 모드가 감지되지 않았습니다. 그래도 모든 state file을 지우려면 --force를 사용하십시오."
 
-## Implementation Notes
+## 구현 노트
 
-The cancel skill runs as follows:
-1. Parse the `--force` / `--all` flags, tracking whether cleanup should span every session or stay scoped to the current session id.
-2. Use `state_list_active` to enumerate known session ids and `state_get_status` to learn the active mode (`autopilot`, `ralph`, `ultrawork`, etc.) for each session.
-3. When operating in default mode, call `state_clear` with that session_id to remove only the session’s files, then run mode-specific cleanup (autopilot → ralph → …) based on the state tool signals.
-4. In force mode, iterate every active session, call `state_clear` per session, then run a global `state_clear` without `session_id` to drop legacy files (`.omc/state/*.json`, compatibility artifacts) and report success. Swarm remains a shared SQLite/marker mode outside session scoping.
-5. Team artifacts (`~/.claude/teams/*/`, `~/.claude/tasks/*/`, `.omc/state/team-state.json`) remain best-effort cleanup items invoked during the legacy/global pass.
-6. **Always** clear skill-active state as the final step, regardless of which mode was active or whether `--force` was used:
+cancel 스킬은 다음 순서로 실행됩니다:
+1. `--force` / `--all` 플래그를 파싱해, 정리가 모든 session으로 확장되어야 하는지 아니면 현재 session id에만 한정되어야 하는지 추적합니다.
+2. `state_list_active`를 사용해 알려진 session id를 열거하고, `state_get_status`를 사용해 각 session의 활성 모드(`autopilot`, `ralph`, `ultrawork` 등)를 알아냅니다.
+3. 기본 모드에서는 해당 `session_id`와 함께 `state_clear`를 호출해 그 session의 파일만 제거한 뒤, state tool 신호를 바탕으로 모드별 정리(autopilot → ralph → …)를 수행합니다.
+4. force mode에서는 활성 session마다 반복하며 `state_clear`를 호출한 다음, `session_id` 없이 전역 `state_clear`를 실행해 레거시 파일(`.omc/state/*.json`, 호환성 artifact)을 제거하고 성공을 보고합니다. Swarm은 session scoping 밖에 있는 공유 SQLite/marker 모드입니다.
+5. 팀 artifact(`~/.claude/teams/*/`, `~/.claude/tasks/*/`, `.omc/state/team-state.json`)는 레거시/global 패스 중에 호출되는 최선의 노력 정리 항목으로 유지됩니다.
+6. **항상** 마지막 단계로 skill-active state를 지우십시오. 어떤 모드가 활성화되어 있었는지, 또는 `--force`를 사용했는지와 관계없이 다음을 수행합니다:
    ```
    state_clear(mode="skill-active", session_id)
    ```
-   This ensures the stop hook does not keep firing skill-protection reinforcements after cancel due to a stale `skill-active-state.json`. See issue #2118.
+   이렇게 해야 오래된 `skill-active-state.json` 때문에 stop hook이 cancel 이후에도 skill-protection reinforcement를 계속 발동하지 않습니다. issue #2118을 참조하십시오.
 
-State tools always honor the `session_id` argument, so even force mode still clears the session-scoped paths before deleting compatibility-only legacy state.
+state tools는 항상 `session_id` 인수를 존중하므로, force mode에서도 레거시 compatibility-only state를 삭제하기 전에 session-scoped 경로를 먼저 지웁니다.
 
-Mode-specific subsections below describe what extra cleanup each handler performs after the state-wide operations finish.
-## Messages Reference
+아래의 모드별 하위 섹션은 state-wide 작업이 끝난 뒤 각 handler가 수행하는 추가 정리를 설명합니다.
+## 메시지 참조
 
-| Mode | Success Message |
-|------|-----------------|
-| Autopilot | "Autopilot cancelled at phase: {phase}. Progress preserved for resume." |
-| Ralph | "Ralph cancelled. Persistent mode deactivated." |
-| Ultrawork | "Ultrawork cancelled. Parallel execution mode deactivated." |
-| UltraQA | "UltraQA cancelled. QA cycling workflow stopped." |
-| Swarm | "Swarm cancelled. Coordinated agents stopped." |
-| Ultrapilot | "Ultrapilot cancelled. Parallel autopilot workers stopped." |
-| Pipeline | "Pipeline cancelled. Sequential agent chain stopped." |
-| Team | "Team cancelled. Teammates shut down and cleaned up." |
-| Plan Consensus | "Plan Consensus cancelled. Planning session ended." |
-| Force | "All OMC modes cleared. You are free to start fresh." |
-| None | "No active OMC modes detected." |
+| 모드 | 성공 메시지 |
+|------|-------------|
+| Autopilot | "Autopilot가 phase: {phase}에서 취소되었습니다. 진행 상태는 재개를 위해 보존되었습니다." |
+| Ralph | "Ralph가 취소되었습니다. 지속 모드가 비활성화되었습니다." |
+| Ultrawork | "Ultrawork가 취소되었습니다. 병렬 실행 모드가 비활성화되었습니다." |
+| UltraQA | "UltraQA가 취소되었습니다. QA 순환 workflow가 중지되었습니다." |
+| Swarm | "Swarm이 취소되었습니다. 조정된 agent가 중지되었습니다." |
+| Ultrapilot | "Ultrapilot가 취소되었습니다. 병렬 autopilot worker가 중지되었습니다." |
+| Pipeline | "Pipeline이 취소되었습니다. 순차 agent chain이 중지되었습니다." |
+| Team | "Team이 취소되었습니다. teammate가 종료되고 정리되었습니다." |
+| Plan Consensus | "Plan Consensus가 취소되었습니다. 계획 세션이 종료되었습니다." |
+| Force | "모든 OMC 모드가 지워졌습니다. 새로 시작하실 수 있습니다." |
+| None | "활성 OMC 모드가 감지되지 않았습니다." |
 
-## What Gets Preserved
+## 보존되는 항목
 
-| Mode | State Preserved | Resume Command |
-|------|-----------------|----------------|
-| Autopilot | Yes (phase, files, spec, plan, verdicts) | `/oh-my-claudecode:autopilot` |
-| Ralph | No | N/A |
-| Ultrawork | No | N/A |
-| UltraQA | No | N/A |
-| Swarm | No | N/A |
-| Ultrapilot | No | N/A |
-| Pipeline | No | N/A |
-| Plan Consensus | Yes (plan file path preserved) | N/A |
+| 모드 | 보존되는 state | 재개 명령 |
+|------|----------------|----------|
+| Autopilot | 예 (phase, files, spec, plan, verdicts) | `/oh-my-claudecode:autopilot` |
+| Ralph | 아니오 | N/A |
+| Ultrawork | 아니오 | N/A |
+| UltraQA | 아니오 | N/A |
+| Swarm | 아니오 | N/A |
+| Ultrapilot | 아니오 | N/A |
+| Pipeline | 아니오 | N/A |
+| Plan Consensus | 예 (plan 파일 경로가 보존됨) | N/A |
 
-## Notes
+## 참고
 
-- **Dependency-aware**: Autopilot cancellation cleans up Ralph and UltraQA
-- **Link-aware**: Ralph cancellation cleans up linked Ultrawork
-- **Safe**: Only clears linked Ultrawork, preserves standalone Ultrawork
-- **Local-only**: Clears state files in `.omc/state/` directory
-- **Resume-friendly**: Autopilot state is preserved for seamless resume
-- **Team-aware**: Detects native Claude Code teams and performs graceful shutdown
+- **의존성 인식**: Autopilot 취소는 Ralph와 UltraQA를 함께 정리합니다
+- **연결 인식**: Ralph 취소는 연결된 Ultrawork를 정리합니다
+- **안전함**: 연결된 Ultrawork만 지우고, 독립적인 Ultrawork는 보존합니다
+- **로컬 전용**: `.omc/state/` 디렉터리의 state file만 지웁니다
+- **재개 친화적**: Autopilot state는 원활한 재개를 위해 보존됩니다
+- **팀 인식**: 네이티브 Claude Code team을 감지해 정상 종료를 수행합니다
 
-## MCP Worker Cleanup
+## MCP Worker 정리
 
-When cancelling modes that may have spawned MCP workers (team bridge daemons), the cancel skill should also:
+모드를 취소할 때 MCP worker(팀 브리지 daemon)를 생성했을 수 있다면, cancel 스킬은 다음도 수행해야 합니다:
 
-1. **Check for active MCP workers**: Look for heartbeat files at `.omc/state/team-bridge/{team}/*.heartbeat.json`
-2. **Send shutdown signals**: Write shutdown signal files for each active worker
-3. **Kill tmux sessions**: Run `tmux kill-session -t omc-team-{team}-{worker}` for each worker
-4. **Clean up heartbeat files**: Remove all heartbeat files for the team
-5. **Clean up shadow registry**: Remove `.omc/state/team-mcp-workers.json`
+1. **활성 MCP worker 확인**: `.omc/state/team-bridge/{team}/*.heartbeat.json`의 heartbeat file을 찾습니다
+2. **shutdown signal 전송**: 각 활성 worker에 대해 shutdown signal file을 씁니다
+3. **tmux session 종료**: 각 worker마다 `tmux kill-session -t omc-team-{team}-{worker}`를 실행합니다
+4. **heartbeat file 정리**: 해당 team의 모든 heartbeat file을 제거합니다
+5. **shadow registry 정리**: `.omc/state/team-mcp-workers.json`을 제거합니다
 
-### Force Clear Addition
+### 강제 정리 추가 항목
 
-When `--force` is used, also clean up:
+`--force`를 사용할 때는 다음도 정리합니다:
 ```bash
 rm -rf .omc/state/team-bridge/       # Heartbeat files
 rm -f .omc/state/team-mcp-workers.json  # Shadow registry

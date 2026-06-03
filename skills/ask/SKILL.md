@@ -5,7 +5,7 @@ description: "omc ask로 Claude, Codex, Gemini 외부 조언자를 안전하게 
 
 # Ask
 
-Use OMC's canonical advisor skill to route a prompt through the local Claude, Codex, or Gemini CLI and persist the result as an ask artifact.
+OMC의 canonical advisor skill을 사용해 prompt를 로컬 Claude, Codex, Gemini CLI로 라우팅하고 결과를 ask artifact로 보존합니다.
 
 ## Usage
 
@@ -23,18 +23,18 @@ Examples:
 
 ## Routing
 
-**Required execution path — always use this command:**
+**필수 실행 경로 — 항상 이 명령을 사용합니다:**
 
 ```bash
 omc ask {{ARGUMENTS}}
 ```
 
-**Do NOT manually construct raw provider CLI commands.** Never run `codex`, `claude`, or `gemini` directly to fulfill this skill. The `omc ask` wrapper handles correct flag selection, artifact persistence, and provider-version compatibility automatically. Manually assembling provider CLI flags will produce incorrect or outdated invocations.
+**raw provider CLI commands를 수동으로 구성하지 마십시오.** 이 스킬을 수행하기 위해 `codex`, `claude`, `gemini`를 직접 실행하지 마십시오. `omc ask` wrapper가 올바른 flag 선택, artifact persistence, provider-version compatibility를 자동으로 처리합니다. provider CLI flags를 수동 조립하면 부정확하거나 오래된 invocation이 만들어집니다.
 
 ## Requirements
 
-- The selected local CLI must be installed and authenticated.
-- Verify availability with the matching command:
+- 선택한 local CLI가 설치되고 인증되어 있어야 합니다.
+- 일치하는 명령으로 availability를 확인합니다:
 
 ```bash
 claude --version
@@ -44,7 +44,7 @@ gemini --version
 
 ## Artifacts
 
-`omc ask` writes artifacts to:
+`omc ask`는 artifact를 다음 위치에 씁니다:
 
 ```text
 .omc/artifacts/ask/<provider>-<slug>-<timestamp>.md

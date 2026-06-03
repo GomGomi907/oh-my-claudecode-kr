@@ -4,9 +4,7 @@ description: "project-session-manager의 짧은 별칭입니다"
 
 # OMC psm
 
-`/oh-my-claudecode:psm` is a compatibility alias for `/oh-my-claudecode:project-session-manager`.
-
-Read `skills/project-session-manager/SKILL.md`, follow its full instructions, and pass through the user's arguments:
+`skills/project-session-manager/SKILL.md`를 읽고 전체 지침을 따른 뒤, 사용자 인자를 그대로 전달합니다:
 
 ```text
 $ARGUMENTS

@@ -1,265 +1,265 @@
 ---
 name: trace
-description: "Claude 내장 팀 모드에서 경쟁 tracer 가설을 조율하는 증거 기반 추적 레인입니다"
+description: "Claude 내장 팀 모드에서 경쟁하는 tracer 가설을 조율하는 증거 기반 추적 레인입니다"
 argument-hint: "<observation to trace>"
 agent: tracer
 level: 2
 ---
 
-# Trace Skill
+# Trace 스킬
 
-Use this skill for ambiguous, causal, evidence-heavy questions where the goal is to explain **why** an observed result happened, not to jump directly into fixing or rewriting code.
+이 스킬은 관찰된 결과가 **왜** 그렇게 나왔는지를 설명하는 것이 목표인, 모호하고 인과적이며 증거가 많은 질문에 사용하십시오. 코드 수정을 바로 시작하거나 다시 작성하는 쪽으로 곧장 뛰어들지 말아야 합니다.
 
-This is the orchestration layer on top of the built-in `tracer` agent. The goal is to make tracing feel like a reusable OMC operating lane: restate the observation, generate competing explanations, gather evidence in parallel, rank the explanations, and propose the next probe that would collapse uncertainty fastest.
+이것은 내장된 `tracer` agent 위에 얹힌 오케스트레이션 레이어입니다. 목표는 추적을 재사용 가능한 OMC 운영 레인처럼 느껴지게 만드는 것입니다: 관찰을 다시 진술하고, 경쟁하는 설명들을 생성하고, 병렬로 증거를 수집하고, 설명들을 순위화하고, 불확실성을 가장 빠르게 줄일 다음 탐침을 제안합니다.
 
-## Good entry cases
+## 적합한 진입 사례
 
-Use `/oh-my-claudecode:trace` when the problem is:
+문제가 다음과 같다면 `/oh-my-claudecode:trace`를 사용하십시오:
 
-- ambiguous
-- causal
-- evidence-heavy
-- best answered by exploring competing explanations in parallel
+- 모호함
+- 인과성
+- 증거가 많음
+- 병렬로 경쟁 설명을 탐색하는 방식이 가장 잘 맞음
 
-Examples:
-- runtime bugs and regressions
-- performance / latency / resource behavior
-- architecture / premortem / postmortem analysis
-- scientific or experimental result tracing
-- config / routing / orchestration behavior explanation
-- “given this output, trace back the likely causes”
+예:
+- 런타임 버그 및 회귀
+- 성능 / 지연 시간 / 리소스 동작
+- 아키텍처 / premortem / postmortem 분석
+- 과학적 또는 실험적 결과 추적
+- config / routing / orchestration 동작 설명
+- “이 출력이 주어졌을 때, 가능한 원인을 거꾸로 추적하라”
 
-## Core tracing contract
+## 핵심 추적 계약
 
-Always preserve these distinctions:
+항상 다음 구분을 유지하십시오:
 
-1. **Observation** -- what was actually observed
-2. **Hypotheses** -- competing explanations
-3. **Evidence For** -- what supports each explanation
-4. **Evidence Against / Gaps** -- what contradicts it or is still missing
-5. **Current Best Explanation** -- the leading explanation right now
-6. **Critical Unknown** -- the missing fact keeping the top explanations apart
-7. **Discriminating Probe** -- the highest-value next step to collapse uncertainty
+1. **관찰** -- 실제로 관찰된 것
+2. **가설** -- 경쟁하는 설명들
+3. **지지 증거** -- 각 설명을 지지하는 것
+4. **반대 증거 / 공백** -- 그것에 반하거나 아직 빠진 것
+5. **현재 최선의 설명** -- 지금 가장 유력한 설명
+6. **핵심 미지수** -- 상위 설명들을 가르는 데 필요한 누락된 사실
+7. **구별용 탐침** -- 불확실성을 가장 가치 있게 줄일 다음 단계
 
-Do **not** collapse into:
-- a generic fix-it coding loop
-- a generic debugger summary
-- a raw dump of worker output
-- fake certainty when evidence is incomplete
+다음으로 축약하지 마십시오:
+- 일반적인 fix-it coding loop
+- 일반적인 debugger 요약
+- worker 출력의 원시 덤프
+- 증거가 불완전한데도 가짜 확신을 보이는 것
 
-## Evidence strength hierarchy
+## 증거 강도 계층
 
-Treat evidence as ranked, not flat.
+증거는 평평하지 않고 순위가 있다고 보십시오.
 
-From strongest to weakest:
+강한 것부터 약한 것까지:
 
-1. **Controlled reproductions / direct experiments / uniquely discriminating artifacts**
-2. **Primary source artifacts with tight provenance** (trace events, logs, metrics, benchmark outputs, configs, git history, file:line behavior)
-3. **Multiple independent sources converging on the same explanation**
-4. **Single-source code-path or behavioral inference**
-5. **Weak circumstantial clues** (timing, naming, stack order, resemblance to prior bugs)
-6. **Intuition / analogy / speculation**
+1. **통제된 재현 / 직접 실험 / 유일하게 구분력을 가지는 artifact**
+2. **출처가 확실한 1차 자료 artifact** (trace event, log, metric, benchmark output, config, git history, file:line behavior)
+3. **서로 독립적인 여러 출처가 같은 설명으로 수렴하는 경우**
+4. **단일 출처의 code-path 또는 behavior 추론**
+5. **약한 정황 단서** (timing, naming, stack order, 이전 버그와의 유사성)
+6. **직감 / 비유 / 추측**
 
-Explicitly down-rank hypotheses that depend mostly on lower tiers when stronger contradictory evidence exists.
+더 높은 계층의 증거와 모순될 때는, 주로 낮은 계층에 의존하는 가설의 순위를 명시적으로 낮추십시오.
 
-## Strong falsification / disconfirmation rules
+## 강한 반증 / 기각 규칙
 
-Every serious `/trace` run must try to falsify its own favorite explanation.
+모든 진지한 `/trace` 실행은 스스로 가장 선호하는 설명을 반증하려고 시도해야 합니다.
 
-For each top hypothesis:
+각 상위 가설에 대해:
 
-- collect evidence **for** it
-- collect evidence **against** it
-- state what distinctive prediction it makes
-- state what observation would be hard to reconcile with it
-- identify the cheapest probe that would discriminate it from the next-best alternative
+- 그것을 지지하는 증거를 수집하십시오
+- 그것에 반하는 증거를 수집하십시오
+- 그것이 예측하는 구별되는 특성을 명시하십시오
+- 어떤 관찰이 그것과 양립하기 어려울지 명시하십시오
+- 그것과 다음으로 유력한 대안을 구분하는 가장 저렴한 탐침을 식별하십시오
 
-Down-rank a hypothesis when:
+다음 경우 가설의 순위를 낮추십시오:
 
-- direct evidence contradicts it
-- it survives only by adding new unverified assumptions
-- it makes no distinctive prediction compared with rivals
-- a stronger alternative explains the same facts with fewer assumptions
-- its support is mostly circumstantial while the rival has stronger evidence tiers
+- 직접 증거가 그것과 모순될 때
+- 새로 검증되지 않은 가정을 추가해야만 유지될 때
+- 경쟁 가설과 구별되는 예측을 하지 못할 때
+- 더 적은 가정으로 같은 사실을 설명하는 더 강한 대안이 있을 때
+- 지지 증거가 주로 정황적이고, 경쟁 가설은 더 강한 증거 계층에 있을 때
 
-## Team-mode orchestration shape
+## 팀 모드 오케스트레이션 형태
 
-Use **Claude built-in team mode** for `/trace`.
+`/trace`에는 **Claude 내장 team mode**를 사용하십시오.
 
-The lead should:
+리드는 다음을 수행해야 합니다:
 
-1. Restate the observed result or “why” question precisely
-2. Extract the tracing target
-3. Generate multiple deliberately different candidate hypotheses
-4. Spawn **3 tracer lanes by default** in team mode
-5. Assign one tracer worker per lane
-6. Instruct each tracer worker to gather evidence **for** and **against** its lane
-7. Run a **rebuttal round** between the leading hypothesis and the strongest remaining alternative
-8. Detect whether the top lanes genuinely differ or actually converge on the same root cause
-9. Merge findings into a ranked synthesis with an explicit critical unknown and discriminating probe
+1. 관찰된 결과 또는 “왜”라는 질문을 정확히 다시 진술합니다
+2. 추적 대상을 추출합니다
+3. 의도적으로 서로 다른 후보 가설 여러 개를 생성합니다
+4. team mode에서 기본적으로 3개의 tracer lane을 생성합니다
+5. tracer worker 하나를 각 lane에 배정합니다
+6. 각 tracer worker가 자신의 lane에 대해 **증거를 위한 것과 반대되는 것**을 모두 수집하도록 지시합니다
+7. 선두 가설과 가장 강한 나머지 대안 사이에 **반박 라운드**를 진행합니다
+8. 상위 lane들이 실제로 다른지, 아니면 같은 근본 원인으로 수렴하는지 감지합니다
+9. 명시적인 critical unknown과 discriminating 탐침을 포함한 순위화된 종합으로 결과를 합칩니다
 
-Important: workers should pursue deliberately different explanations, not the same explanation in parallel.
+중요: worker는 같은 설명을 병렬로 반복하는 것이 아니라, 의도적으로 서로 다른 설명을 추구해야 합니다.
 
-## Default hypothesis lanes for v1
+## v1의 기본 가설 레인
 
-Unless the prompt strongly suggests a better partition, use these 3 default lanes:
+프롬프트가 더 나은 분할을 강하게 시사하지 않는 한, 다음 3개의 기본 lane을 사용하십시오:
 
-1. **Code-path / implementation cause**
-2. **Config / environment / orchestration cause**
-3. **Measurement / artifact / assumption mismatch cause** — covers verification-method defects, not just system defects. Examples: the verification query reuses a single dimensional key across distinct entities, tenants, streams, or groups; the comparison filter shape does not match the schema grain; or the catalog or column name was assumed portable across runtimes without enumeration. This includes multi-entity premise/key-assumption mismatches.
+1. **코드 경로 / 구현 원인**
+2. **config / 환경 / orchestration 원인**
+3. **측정 / artifact / 가정 불일치 원인** -- 검증 방법 결함을 다루며, 시스템 결함만을 뜻하지는 않습니다. 예: 검증 쿼리가 서로 다른 entity, tenant, stream, group에 대해 하나의 dimensional key만 재사용하는 경우; 비교 filter shape가 schema grain과 맞지 않는 경우; 또는 catalog나 column name이 런타임 간에 포터블하다고 가정했지만 실제로는 그렇지 않은 경우. 여기에는 다중 entity 전제/key 가정 불일치도 포함됩니다.
 
-For lane 3, cross-entity discrepancies need a premise audit before escalation: enumerate entity dimensions and check whether a zero-row or mismatch result came from applying one key across multiple entities rather than from a system defect; the result may be a verification-methodology defect.
+lane 3에서는 entity 간 불일치에 대해 escalation 전에 premise audit를 수행해야 합니다: entity dimension을 열거하고, zero-row 또는 mismatch 결과가 시스템 결함 때문인지, 아니면 여러 entity에 하나의 key를 적용한 데서 비롯된 검증 방법론 결함인지 확인하십시오.
 
-These defaults are intentionally broad so the first slice works across bug, performance, architecture, and experiment tracing.
+이 기본값들은 bug, 성능, 아키텍처, 실험 추적 전반에서 첫 분할이 잘 작동하도록 의도적으로 넓게 잡혀 있습니다.
 
-## Mandatory cross-check lenses
+## 필수 교차 점검 렌즈
 
-After the initial evidence pass, pressure-test the leaders with these lenses when relevant:
+초기 증거 점검 후, 관련이 있을 때는 다음 렌즈로 선두 가설을 압박하십시오:
 
-- **Systems lens** -- queues, retries, backpressure, feedback loops, upstream/downstream dependencies, boundary failures, coordination effects
-- **Premortem lens** -- assume the current best explanation is incomplete or wrong; what failure mode would embarrass the trace later?
-- **Science lens** -- controls, confounders, measurement bias, alternative variables, falsifiable predictions
+- **시스템 렌즈** -- queue, retry, backpressure, feedback loop, upstream/downstream dependency, 경계 실패, 조정 효과
+- **premortem 렌즈** -- 현재의 최선 설명이 불완전하거나 틀렸다고 가정합니다. 나중에 추적을 곤란하게 만들 실패 모드는 무엇입니까?
+- **과학 렌즈** -- control, confounder, measurement bias, 대체 변수, 반증 가능한 예측
 
-These lenses are not filler. Use them when they can surface a missed explanation, hidden dependency, or weak inference.
+이 렌즈들은 채우기용이 아닙니다. 놓친 설명, 숨은 의존성, 약한 추론을 드러낼 수 있을 때 사용하십시오.
 
-## Worker contract
+## 작업자 계약
 
-Each worker should be a **`tracer`** lane owner, not a generic executor.
+각 worker는 일반적인 executor가 아니라, `tracer` lane owner여야 합니다.
 
-Each worker must:
+각 worker는 반드시:
 
-- own exactly one hypothesis lane
-- restate its lane hypothesis explicitly
-- gather evidence **for** the lane
-- gather evidence **against** the lane
-- rank the evidence strength behind its case
-- call out missing evidence, failed predictions, and remaining uncertainty
-- name the **critical unknown** for the lane
-- recommend the best lane-specific **discriminating probe**
-- avoid collapsing into implementation unless explicitly told to do so
+- 정확히 하나의 hypothesis lane을 맡을 것
+- 자신의 lane hypothesis를 명시적으로 다시 진술할 것
+- 그 lane을 지지하는 증거를 수집할 것
+- 그 lane에 반하는 증거를 수집할 것
+- 자신의 사례를 지탱하는 증거의 강도를 순위화할 것
+- 누락된 증거, 실패한 예측, 남아 있는 불확실성을 지적할 것
+- 그 lane의 **critical unknown**을 명시할 것
+- 그 lane에 대한 가장 좋은 **discriminating 탐침**를 추천할 것
+- 명시적으로 지시받지 않는 한 implementation으로 수렴하지 않을 것
 
-Useful evidence sources include:
+유용한 증거 출처에는 다음이 포함됩니다:
 
-- relevant code, tests, configs, docs, logs, outputs, and benchmark artifacts
-- existing trace artifacts via `trace_timeline`
-- existing aggregate trace evidence via `trace_summary`
+- 관련 코드, 테스트, config, 문서, log, output, benchmark artifact
+- `trace_timeline`을 통한 기존 trace artifact
+- `trace_summary`를 통한 기존 aggregate trace evidence
 
-Recommended worker return structure:
+권장 작업자 반환 구조:
 
-1. **Lane**
-2. **Hypothesis**
-3. **Evidence For**
-4. **Evidence Against / Gaps**
-5. **Evidence Strength**
-6. **Critical Unknown**
-7. **Best Discriminating Probe**
-8. **Confidence**
+1. **레인**
+2. **가설**
+3. **지지 증거**
+4. **반대 증거 / 공백**
+5. **증거 강도**
+6. **핵심 미지수**
+7. **최선의 구별용 탐침**
+8. **신뢰도**
 
-## Leader synthesis contract
+## 리더 종합 계약
 
-The final `/trace` answer should synthesize, not just concatenate.
+최종 `/trace` 답변은 단순 나열이 아니라 종합이어야 합니다.
 
-Return:
+다음을 반환하십시오:
 
-1. **Observed Result**
-2. **Ranked Hypotheses**
-3. **Evidence Summary by Hypothesis**
-4. **Evidence Against / Missing Evidence**
-5. **Rebuttal Round**
-6. **Convergence / Separation Notes**
-7. **Most Likely Explanation**
-8. **Critical Unknown**
-9. **Recommended Discriminating Probe**
-10. **Additional Trace Lanes** (optional, only if uncertainty remains high)
+1. **관찰된 결과**
+2. **순위화된 가설**
+3. **각 가설별 증거 요약**
+4. **반대 증거 / 누락된 증거**
+5. **반박 라운드**
+6. **수렴 / 분리 메모**
+7. **가장 유력한 설명**
+8. **핵심 미지수**
+9. **권장 구별용 탐침**
+10. **추가 추적 레인** (선택 사항, 불확실성이 여전히 높을 때만)
 
-Preserve a ranked shortlist even if one explanation is currently dominant.
+하나의 설명이 현재 지배적이더라도, 순위가 매겨진 shortlist는 유지하십시오.
 
-## Rebuttal round and convergence detection
+## 반박 라운드와 수렴 감지
 
-Before closing the trace:
+종료하기 전에:
 
-- let the strongest non-leading lane present its best rebuttal to the current leader
-- force the leader to answer the rebuttal with evidence, not assertion
-- if the rebuttal materially weakens the leader, re-rank the table
-- if two “different” hypotheses reduce to the same underlying mechanism, merge them and say so explicitly
-- if two hypotheses still imply different next probes, keep them separate even if they sound similar
+- 가장 강한 비선두 lane이 현재 리더에 대한 최선의 반박을 제시하게 하십시오
+- 리더가 그 반박에 증거로 답하도록 강제하십시오
+- 반박이 리더를 실질적으로 약화시키면 표의 순위를 다시 매기십시오
+- 서로 다른 두 가설이 실제로는 같은 근본 메커니즘으로 줄어든다면, 합치고 그 사실을 명시하십시오
+- 두 가설이 여전히 다른 다음 탐침을 암시한다면, 비슷하게 들리더라도 분리된 상태로 유지하십시오
 
-Do not claim convergence just because multiple workers use similar language. Convergence requires either:
+여러 worker가 비슷한 언어를 쓴다는 이유만으로 수렴했다고 주장하지 마십시오. 수렴이 성립하려면 다음 중 하나가 필요합니다:
 
-- the same root causal mechanism, or
-- independent evidence streams pointing to the same explanation
+- 같은 근본 인과 메커니즘
+- 독립적인 증거 흐름이 같은 설명을 가리킴
 
-## Explicit down-ranking guidance
+## 명시적 순위 하향 지침
 
-The lead should explicitly say why a hypothesis moved down:
+리드는 가설이 왜 순위가 내려갔는지 명시해야 합니다:
 
-- contradicted by stronger evidence
-- lacks the observation it predicted
-- requires extra ad hoc assumptions
-- explains fewer facts than the leader
-- lost the rebuttal round
-- converged into a stronger parent explanation
+- 더 강한 증거와 모순됨
+- 예측했던 관찰이 없음
+- 검증되지 않은 추가 ad hoc 가정이 필요함
+- 리더보다 적은 사실만 설명함
+- 반박 라운드에서 졌음
+- 더 강한 상위 설명으로 수렴함
 
-This is important because `/trace` should teach the reader **why** one explanation outranks another, not just present a final table.
+이 점은 `/trace`가 최종 표만 제시하는 것이 아니라, 왜 어떤 설명이 다른 설명보다 높은지 독자에게 가르쳐야 하기 때문입니다.
 
-## Suggested lead prompt skeleton
+## 권장 리드 프롬프트 골격
 
-Use a team-oriented orchestration prompt along these lines:
+다음과 같은 팀 지향 오케스트레이션 프롬프트를 사용하십시오:
 
-1. “Restate the observation exactly.”
-2. “Generate 3 deliberately different hypotheses.”
-3. “Create one tracer lane per hypothesis using Claude built-in team mode.”
-4. “For each lane, gather evidence for and against, rank evidence strength, and name the critical unknown plus best discriminating probe.”
-5. “Apply systems, premortem, and science lenses to the leaders if useful.”
-6. “Run a rebuttal round between the top two explanations.”
-7. “Return a ranked explanation table, convergence notes, the critical unknown, and the single best discriminating probe.”
+1. “관찰을 정확히 다시 진술하라.”
+2. “서로 다르게 설계된 가설 3개를 생성하라.”
+3. “각 가설마다 하나의 tracer lane을 만들어 Claude 내장 team mode로 실행하라.”
+4. “각 lane에서 증거를 위한 것과 반대되는 것을 모두 수집하고, 증거 강도를 순위화한 뒤 핵심 미지수와 최선의 구별용 탐침을 명시하라.”
+5. “유용하다면 리더들에게 시스템, premortem, 과학 렌즈를 적용하라.”
+6. “상위 두 설명 사이에 반박 라운드를 진행하라.”
+7. “순위가 매겨진 설명 표, 수렴 메모, 핵심 미지수, 단 하나의 최선의 구별용 탐침을 반환하라.”
 
-## Output quality bar
+## 출력 품질 기준
 
-Good `/trace` output is:
+좋은 `/trace` 출력은 다음과 같습니다:
 
-- evidence-backed
-- concise but rigorous
-- skeptical of premature certainty
-- explicit about missing evidence
-- practical about the next action
-- explicit about why weaker explanations were down-ranked
+- 증거에 근거함
+- 간결하지만 엄격함
+- 성급한 확신에 회의적임
+- 누락된 증거를 명시함
+- 다음 행동에 실용적임
+- 어떤 약한 설명이 왜 순위가 낮아졌는지 명시함
 
-## Example final synthesis shape
+## 최종 종합 예시 형식
 
-### Observed Result
-[What happened]
+### 관찰된 결과
+[무슨 일이 일어났는지]
 
-### Ranked Hypotheses
-| Rank | Hypothesis | Confidence | Evidence Strength | Why it leads |
+### 순위화된 가설
+| 순위 | 가설 | 신뢰도 | 증거 강도 | 선두가 되는 이유 |
 |------|------------|------------|-------------------|--------------|
-| 1 | ... | High / Medium / Low | Strong / Moderate / Weak | ... |
+| 1 | ... | 높음 / 중간 / 낮음 | 강함 / 보통 / 약함 | ... |
 
-### Evidence Summary by Hypothesis
-- Hypothesis 1: ...
-- Hypothesis 2: ...
-- Hypothesis 3: ...
+### 각 가설별 증거 요약
+- 가설 1: ...
+- 가설 2: ...
+- 가설 3: ...
 
-### Evidence Against / Missing Evidence
-- Hypothesis 1: ...
-- Hypothesis 2: ...
-- Hypothesis 3: ...
+### 반대 증거 / 누락된 증거
+- 가설 1: ...
+- 가설 2: ...
+- 가설 3: ...
 
-### Rebuttal Round
-- Best rebuttal to leader: ...
-- Why leader held / failed: ...
+### 반박 라운드
+- 리더에 대한 최선의 반박: ...
+- 리더가 유지되었거나 무너진 이유: ...
 
-### Convergence / Separation Notes
+### 수렴 / 분리 메모
 - ...
 
-### Most Likely Explanation
-[Current best explanation]
+### 가장 유력한 설명
+[현재 가장 유력한 설명]
 
-### Critical Unknown
-[Single missing fact keeping uncertainty open]
+### 핵심 미지수
+[불확실성을 남기는 단 하나의 누락된 사실]
 
-### Recommended Discriminating Probe
-[Single next probe]
+### 권장 구별용 탐침
+[다음에 수행할 단 하나의 탐침]
 
-### Additional Trace Lanes
-[Only if uncertainty remains high]
+### 추가 Trace 레인
+[불확실성이 여전히 높을 때만]

@@ -6,7 +6,7 @@ level: 2
 
 # Setup
 
-Use `/oh-my-claudecode:setup` as the unified setup/configuration entrypoint.
+`/oh-my-claudecode:setup`을 통합 setup/configuration entrypoint로 사용합니다.
 
 ## Usage
 
@@ -19,11 +19,11 @@ Use `/oh-my-claudecode:setup` as the unified setup/configuration entrypoint.
 
 ## Routing
 
-Process the request by the **first argument only** so install/setup questions land on the right flow immediately:
+설치/setup 질문이 즉시 올바른 흐름으로 들어가도록 요청을 **첫 번째 인자만** 기준으로 처리합니다:
 
-- No argument, `wizard`, `local`, `global`, or `--force` -> route to `/oh-my-claudecode:omc-setup` with the same remaining args
-- `doctor` -> route to `/oh-my-claudecode:omc-doctor` with everything after the `doctor` token
-- `mcp` -> route to `/oh-my-claudecode:mcp-setup` with everything after the `mcp` token
+- 인자 없음, `wizard`, `local`, `global`, 또는 `--force` -> 같은 remaining args로 `/oh-my-claudecode:omc-setup`에 route합니다
+- `doctor` -> `doctor` token 뒤의 모든 인자를 `/oh-my-claudecode:omc-doctor`에 route합니다
+- `mcp` -> `mcp` token 뒤의 모든 인자를 `/oh-my-claudecode:mcp-setup`에 route합니다
 
 Examples:
 
@@ -35,7 +35,7 @@ Examples:
 
 ## Notes
 
-- `/oh-my-claudecode:omc-setup`, `/oh-my-claudecode:omc-doctor`, and `/oh-my-claudecode:mcp-setup` remain valid compatibility entrypoints.
-- Prefer `/oh-my-claudecode:setup` in new documentation and user guidance.
+- `/oh-my-claudecode:omc-setup`, `/oh-my-claudecode:omc-doctor`, `/oh-my-claudecode:mcp-setup`은 유효한 compatibility entrypoints로 남습니다.
+- 새 documentation과 user guidance에서는 `/oh-my-claudecode:setup`을 선호합니다.
 
 Task: {{ARGUMENTS}}
