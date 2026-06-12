@@ -173,6 +173,13 @@ describe('createTeamSession context resolution', () => {
         expect(session.workerPaneIds).toEqual(['%501']);
         expect(session.sessionMode).toBe('split-pane');
     });
+    it('fails closed under psmux when TMUX_PANE is missing instead of using focus fallback', async () => {
+        vi.stubEnv('TMUX', '/tmp/psmux-1000/default,1,0');
+        vi.stubEnv('TMUX_PANE', '');
+        vi.stubEnv('PSMUX_SESSION', 'default');
+        await expect(createTeamSession('race-team', 1, '/tmp')).rejects.toThrow(/requires a valid TMUX_PANE/);
+        expect(mockedCalls.execFileArgs.some((args) => args[0] === 'split-window')).toBe(false);
+    });
     it('creates a dedicated tmux window when requested', async () => {
         vi.stubEnv('TMUX', '/tmp/tmux-1000/default,1,1');
         vi.stubEnv('TMUX_PANE', '%732');

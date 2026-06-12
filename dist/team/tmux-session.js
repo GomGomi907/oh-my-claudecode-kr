@@ -23,6 +23,13 @@ export function detectTeamMultiplexerContext(env = process.env) {
         return 'cmux';
     return 'none';
 }
+function isValidTmuxPaneId(value) {
+    return typeof value === 'string' && /^%\d+$/.test(value.trim());
+}
+function isPsmuxContext(env = process.env) {
+    const tmux = String(env.TMUX ?? '').toLowerCase();
+    return Boolean(env.PSMUX_SESSION) || tmux.includes('psmux');
+}
 /**
  * True when running on Windows under MSYS2/Git Bash.
  * Tmux panes run bash in this environment, not cmd.exe.
@@ -478,10 +485,13 @@ export async function createTeamSession(teamName, workerCount, cwd, options = {}
     // Prefer the invoking pane from environment to avoid focus races when users
     // switch tmux windows during startup (issue #966).
     const envPaneIdRaw = (process.env.TMUX_PANE ?? '').trim();
-    const envPaneId = /^%\d+$/.test(envPaneIdRaw) ? envPaneIdRaw : '';
+    const envPaneId = isValidTmuxPaneId(envPaneIdRaw) ? envPaneIdRaw : '';
     let sessionAndWindow = '';
     let leaderPaneId = envPaneId;
     let sessionMode = inTmux ? 'split-pane' : 'detached-session';
+    if (inTmux && isPsmuxContext() && !envPaneId) {
+        throw new Error('psmux team mode requires a valid TMUX_PANE (for example %1) so worker panes are anchored to the invoking terminal.');
+    }
     if (inCmux) {
         const cmuxLeaderSurface = (process.env.CMUX_SURFACE_ID ?? '').trim();
         if (!cmuxLeaderSurface) {
@@ -515,7 +525,11 @@ export async function createTeamSession(teamName, workerCount, cwd, options = {}
             ]);
             sessionAndWindow = targetedContextResult.stdout.trim();
         }
-        catch {
+        catch (error) {
+            if (isPsmuxContext()) {
+                const message = error instanceof Error ? error.message : String(error);
+                throw new Error(`Failed to resolve psmux TMUX_PANE ${envPaneId}: ${message}`);
+            }
             sessionAndWindow = '';
             leaderPaneId = '';
         }
@@ -593,9 +607,10 @@ export async function createTeamSession(teamName, workerCount, cwd, options = {}
             '-c', cwd,
         ]);
         const paneId = splitResult.stdout.split('\n')[0]?.trim();
-        if (paneId) {
-            workerPaneIds.push(paneId);
+        if (!isValidTmuxPaneId(paneId)) {
+            throw new Error(`Failed to create worker tmux pane ${i + 1}: split-window returned "${splitResult.stdout.trim()}"`);
         }
+        workerPaneIds.push(paneId);
     }
     if (!inCmux) {
         await applyMainVerticalLayout(teamTarget);

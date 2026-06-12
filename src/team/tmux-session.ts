@@ -31,6 +31,15 @@ export function detectTeamMultiplexerContext(
   return 'none';
 }
 
+function isValidTmuxPaneId(value: string | undefined): value is string {
+  return typeof value === 'string' && /^%\d+$/.test(value.trim());
+}
+
+function isPsmuxContext(env: NodeJS.ProcessEnv = process.env): boolean {
+  const tmux = String(env.TMUX ?? '').toLowerCase();
+  return Boolean(env.PSMUX_SESSION) || tmux.includes('psmux');
+}
+
 /**
  * True when running on Windows under MSYS2/Git Bash.
  * Tmux panes run bash in this environment, not cmd.exe.
@@ -575,10 +584,14 @@ export async function createTeamSession(
   // Prefer the invoking pane from environment to avoid focus races when users
   // switch tmux windows during startup (issue #966).
   const envPaneIdRaw = (process.env.TMUX_PANE ?? '').trim();
-  const envPaneId = /^%\d+$/.test(envPaneIdRaw) ? envPaneIdRaw : '';
+  const envPaneId = isValidTmuxPaneId(envPaneIdRaw) ? envPaneIdRaw : '';
   let sessionAndWindow = '';
   let leaderPaneId = envPaneId;
   let sessionMode: TeamSessionMode = inTmux ? 'split-pane' : 'detached-session';
+
+  if (inTmux && isPsmuxContext() && !envPaneId) {
+    throw new Error('psmux team mode requires a valid TMUX_PANE (for example %1) so worker panes are anchored to the invoking terminal.');
+  }
 
   if (inCmux) {
     const cmuxLeaderSurface = (process.env.CMUX_SURFACE_ID ?? '').trim();
@@ -612,7 +625,11 @@ export async function createTeamSession(
         'display-message', '-p', '-t', envPaneId, '#S:#I',
       ]);
       sessionAndWindow = targetedContextResult.stdout.trim();
-    } catch {
+    } catch (error) {
+      if (isPsmuxContext()) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`Failed to resolve psmux TMUX_PANE ${envPaneId}: ${message}`);
+      }
       sessionAndWindow = '';
       leaderPaneId = '';
     }
@@ -695,9 +712,10 @@ export async function createTeamSession(
       '-c', cwd,
     ]);
     const paneId = splitResult.stdout.split('\n')[0]?.trim();
-    if (paneId) {
-      workerPaneIds.push(paneId);
+    if (!isValidTmuxPaneId(paneId)) {
+      throw new Error(`Failed to create worker tmux pane ${i + 1}: split-window returned "${splitResult.stdout.trim()}"`);
     }
+    workerPaneIds.push(paneId);
   }
 
   if (!inCmux) {
